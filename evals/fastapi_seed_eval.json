@@ -1,0 +1,32 @@
+[
+  {
+    "question": "How do you declare query parameters in FastAPI?",
+    "expected_answer": "query parameters",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/query-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you define path parameters in FastAPI?",
+    "expected_answer": "path parameters",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/path-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you use Pydantic models for request bodies in FastAPI?",
+    "expected_answer": "request body",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/body/",
+    "category": "code"
+  },
+  {
+    "question": "How do you add tags and metadata to a FastAPI application?",
+    "expected_answer": "metadata",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/metadata/",
+    "category": "factual"
+  },
+  {
+    "question": "How can you handle errors with HTTPException in FastAPI?",
+    "expected_answer": "httpexception",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+    "category": "comparison"
+  }
+]
