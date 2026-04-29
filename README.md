@@ -1,54 +1,81 @@
-# DevDocs RAG
+# DevDocs Hybrid RAG System
 
-> Ask questions across developer documentation. Get grounded, cited answers. No hallucinations.
+> **A production-grade, citation-grounded Retrieval-Augmented Generation (RAG) system built to eliminate hallucinations in developer documentation assistance.**
 
-A production-grade **Retrieval-Augmented Generation (RAG)** system for developer documentation. Hybrid retrieval pipeline — BM25 + semantic search + cross-encoder reranking — backed by Groq's LLaMA-3 for fast, citation-grounded answers across multiple documentation corpora.
+![DevDocs RAG](https://img.shields.io/badge/Status-Production_Ready-success) ![Python](https://img.shields.io/badge/Python-3.12+-blue.svg) ![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg) ![Streamlit](https://img.shields.io/badge/Streamlit-1.39+-FF4B4B.svg)
 
-**Supported corpora:** FastAPI · LangChain · Pydantic v2
+## 🚀 Overview
+
+General-purpose LLMs struggle with developer tools: they hallucinate APIs, hallucinate library versions, and fabricate code snippets. **DevDocs RAG** solves this by strictly grounding answers in official documentation. 
+
+This project demonstrates a rigorous, modern approach to AI engineering, featuring a **Hybrid Retrieval Pipeline**, **Cross-Encoder Reranking**, **Strict Citation Enforcement**, and a **Two-Tier Quantitative Evaluation System**.
+
+**Currently Supported Corpora:** FastAPI, LangChain, Pydantic v2
 
 ---
 
-## How It Works
+## 🧠 Architectural Deep Dive
 
+This is not a basic LangChain wrapper. The pipeline is heavily optimized for retrieval precision and factual accuracy:
+
+### 1. Ingestion & Chunking
+- **Structure-Aware Splitting:** Uses recursive character splitting optimized to preserve Markdown headings and code blocks.
+- **Rich Metadata:** Every chunk is tagged with its source URL, page title, and section title to ensure precise citations downstream.
+
+### 2. The Retrieval Pipeline
+```mermaid
+graph TD
+    Q[User Query] --> B[BM25 keyword search]
+    Q --> V[ChromaDB Semantic Search]
+    
+    B -->|Top 10| RRF[Reciprocal Rank Fusion]
+    V -->|Top 10<br>all-MiniLM-L6-v2| RRF
+    
+    RRF -->|Top 20 Merged| CE[Cross-Encoder Reranker]
+    CE -->|Top 5<br>ms-marco-MiniLM-L-6-v2| LLM[Groq LLaMA-3.1-8b-instant]
+    
+    LLM --> A[Grounded Answer + Citations]
 ```
-User Query
-    │
-    ├── BM25 (rank-bm25)                   keyword retrieval        → top 10
-    ├── Vector Search (ChromaDB)            semantic retrieval       → top 10
-    │         all-MiniLM-L6-v2
-    │
-    ├── RRF Fusion                          merge + re-score
-    │
-    ├── Cross-Encoder Reranker              top 20 → top 5
-    │         ms-marco-MiniLM-L-6-v2
-    │
-    └── Groq LLaMA-3.1-8b-instant          answer + citations
-```
 
-Keyword search catches exact-term matches. Vector search handles semantic intent. RRF merges both lists without score-scale bias. The cross-encoder reranker is the single biggest quality lever before context hits the LLM.
+- **Hybrid Search:** Combines dense vector search (`all-MiniLM-L6-v2` via ChromaDB) for semantic intent with sparse keyword search (`rank-bm25`) for exact terminology matches.
+- **Reciprocal Rank Fusion (RRF):** Mathematically merges sparse and dense rankings without score-scale bias.
+- **Cross-Encoder Reranking:** The most critical quality lever. A local `ms-marco` cross-encoder evaluates the exact relationship between the query and the top 20 candidate chunks, promoting the top 5 to the LLM context window.
+
+### 3. Generation & Grounding
+- **Lightning Inference:** Powered by Groq's LPU running `llama-3.1-8b-instant` for ultra-low latency.
+- **Zero-Hallucination Policy:** Prompting is strictly constrained. If the retrieved context does not contain the answer, the system defaults to "I don't know."
+- **Traceability:** Every response includes exact source URLs mapping back to the ingested documentation.
 
 ---
 
-## Tech Stack
+## 📊 Evaluation & MLOps
 
-| Layer | Tool |
-|---|---|
-| LLM | Groq `llama-3.1-8b-instant` |
-| Embeddings | `all-MiniLM-L6-v2` (local, no API cost) |
-| Vector Store | ChromaDB |
-| Keyword Search | rank-bm25 |
-| Fusion | Reciprocal Rank Fusion (RRF) |
-| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
-| API | FastAPI + Uvicorn |
-| Frontend | Streamlit |
-| Evaluation | Lightweight + Ragas |
-| Deployment | Docker + Railway |
-| CI | GitHub Actions |
+You cannot improve what you cannot measure. This project treats prompt engineering and retrieval as a software engineering problem:
+
+| Eval Tier | Strategy | Purpose |
+|---|---|---|
+| **Lightweight Evals** | Deterministic substring/citation matching (`scripts/run_eval.py`). | Runs locally in seconds and in CI to catch severe regressions immediately. |
+| **Full Ragas Matrix** | LLM-as-a-Judge via `ragas` (`scripts/run_eval_ragas.py`). | Measures `faithfulness`, `answer_relevancy`, `context_precision`, and `context_recall`. Run on demand against a curated dataset of 35 Q&A pairs. |
+
+All evaluation artifacts are automatically logged to `evals/eval_results.json`.
 
 ---
 
-## Quickstart
+## 🛠 Tech Stack
 
+- **Core:** Python 3.12, FastAPI, Streamlit
+- **AI/ML:** LangChain, SentenceTransformers, HuggingFace Cross-Encoders
+- **Vector/Search:** ChromaDB, `rank-bm25`
+- **Inference:** Groq API (LLaMA 3)
+- **Tooling:** Pytest, Ruff (Lint/Format), GitHub Actions (CI/CD), Docker / Docker Compose
+
+---
+
+## 💻 Quickstart
+
+Get the system running locally in under 5 minutes:
+
+### 1. Installation
 ```bash
 git clone https://github.com/<your-username>/devdocs-rag.git
 cd devdocs-rag
@@ -57,73 +84,72 @@ python -m venv .venv
 source .venv/bin/activate        # Linux/Mac
 # .venv\Scripts\activate         # Windows
 
-pip install -e .[dev]
-cp .env.example .env             # add GROQ_API_KEY
-
-python scripts/run_ingest.py     # crawl + normalize docs
-python scripts/run_index.py      # chunk, embed, store in ChromaDB
-uvicorn rag_app.main:app --reload
+pip install -e .[dev,eval]
 ```
 
-Swagger UI at [http://localhost:8000/docs](http://localhost:8000/docs) · Streamlit UI: `streamlit run streamlit_app.py`
+### 2. Configuration
+Copy the environment template and add your [Groq API Key](https://console.groq.com/keys):
+```bash
+cp .env.example .env
+```
+
+### 3. Build the Knowledge Base
+```bash
+python scripts/run_ingest.py     # Crawl & normalize documentation
+python scripts/run_index.py      # Chunk, embed, and load into ChromaDB
+```
+
+### 4. Run the Application
+You can run the FastAPI backend and Streamlit frontend separately, or via Docker Compose:
+
+**Local dev:**
+```bash
+# Terminal 1: Backend
+uvicorn src.rag_app.main:app --reload
+
+# Terminal 2: Frontend
+streamlit run streamlit_app.py
+```
+
+**Docker:**
+```bash
+docker-compose up --build
+```
 
 ---
 
-
-## API
+## 📡 API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/health` | Liveness check |
-| `GET` | `/ready` | Readiness — verifies chunk count + API key |
-| `POST` | `/ask` | Ask a question, returns answer + citations |
+| `GET` | `/health` | Application liveness check |
+| `GET` | `/ready` | Application readiness (verifies index & API keys) |
+| `POST` | `/ask` | Primary RAG endpoint |
 
+**Example Request:**
 ```bash
 curl -X POST http://localhost:8000/ask \
   -H "Content-Type: application/json" \
   -d '{"question": "How do I declare query parameters in FastAPI?"}'
 ```
 
+**Example Response:**
 ```json
 {
-  "answer": "Query parameters are declared as function arguments...",
+  "answer": "Query parameters are declared as function arguments that are not part of the path parameters...",
   "citations": [
     { "source_url": "https://fastapi.tiangolo.com/tutorial/query-params/", "section": "Query Parameters" }
   ]
 }
 ```
 
-If no relevant context is found, the API returns `"I don't know"` — hallucination is not an option.
-
 ---
 
-## Evaluation
+## 👨‍💻 Author
 
-Two-tier evaluation strategy to separate CI speed from answer quality:
+Built as a demonstration of production-ready AI engineering, focusing on retrieval quality, quantitative evaluation, and robust software architecture.
 
-| Tier | Tool | When |
-|---|---|---|
-| Lightweight | `services/evaluation.py` | Every run, CI-safe |
-| Full | Ragas | On-demand / scheduled |
-
-**Ragas metrics:** `faithfulness` · `answer_relevancy` · `context_precision` · `context_recall`
-
-**Eval dataset:** 35 hand-written Q&A pairs across all major FastAPI tutorial sections. Results written to `evals/eval_results.json` and `evals/ragas_results.json`.
-
-```bash
-python scripts/run_eval.py           # lightweight
-pip install -e .[eval]
-python scripts/run_eval_ragas.py     # full Ragas
-```
+Feel free to open issues or PRs if you'd like to extend the corpus!
 
 ---
-
-## CI
-
-GitHub Actions on every push and PR: `ruff` lint · format check · syntax validation · `pytest`. Full Ragas evaluation is manual — requires a live API key and indexed corpus.
-
----
-
-## License
-
-MIT
+*License: MIT*
