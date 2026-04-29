@@ -1,6 +1,9 @@
+from __future__ import annotations
+
 import json
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable, TypeVar
+from typing import TypeVar
 
 from pydantic import BaseModel
 
@@ -15,7 +18,7 @@ def write_jsonl(path: Path, items: Iterable[BaseModel]) -> None:
             handle.write("\n")
 
 
-def read_jsonl(path: Path, model_cls: type[T]) -> list[T]:
+def read_jsonl(path: Path, model_cls: type[T]) -> list[T]:  # noqa: UP047
     if not path.exists():
         return []
 
@@ -27,4 +30,3 @@ def read_jsonl(path: Path, model_cls: type[T]) -> list[T]:
                 continue
             rows.append(model_cls.model_validate(json.loads(line)))
     return rows
-

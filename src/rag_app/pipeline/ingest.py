@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -79,7 +79,7 @@ def crawl_fastapi_docs(
                     page_title=title,
                     content_markdown=content_markdown,
                     content_text=content_text,
-                    crawled_at=datetime.now(timezone.utc),
+                    crawled_at=datetime.now(UTC),
                 )
             )
 
@@ -92,4 +92,3 @@ def crawl_fastapi_docs(
                 queue.append(next_url)
 
     return pages
-

@@ -17,4 +17,3 @@ def test_jsonl_round_trip(tmp_path: Path) -> None:
     loaded = read_jsonl(path, ExampleRow)
 
     assert [row.name for row in loaded] == ["alpha", "beta"]
-

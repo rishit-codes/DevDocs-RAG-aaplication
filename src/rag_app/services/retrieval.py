@@ -18,7 +18,11 @@ class RetrievalService:
         self.settings = settings
         self.chunks = read_jsonl(settings.chunks_path, ChunkRecord)
         self.chunk_by_id = {chunk.chunk_id: chunk for chunk in self.chunks}
-        self.bm25 = BM25Okapi([chunk.text.lower().split() for chunk in self.chunks]) if self.chunks else None
+        self.bm25 = (
+            BM25Okapi([chunk.text.lower().split() for chunk in self.chunks])
+            if self.chunks
+            else None
+        )
 
     @cached_property
     def chroma_client(self) -> PersistentClient:
@@ -29,13 +33,17 @@ class RetrievalService:
         return self.chroma_client.get_or_create_collection(name=self.settings.chroma_collection)
 
     @cached_property
-    def openai_client(self) -> OpenAI | None:
+    def groq_client(self) -> OpenAI | None:
         if not self.settings.groq_api_key:
             return None
         return OpenAI(
             api_key=self.settings.groq_api_key,
-            base_url="https://api.groq.com/openai/v1"
+            base_url="https://api.groq.com/openai/v1",
         )
+
+    @cached_property
+    def embedding_model(self) -> SentenceTransformer:
+        return SentenceTransformer(self.settings.embedding_model)
 
     @cached_property
     def reranker(self) -> CrossEncoder:
@@ -48,24 +56,31 @@ class RetrievalService:
             return False, "GROQ_API_KEY is not configured."
         return True, "ready"
 
+    @property
+    def chunk_count(self) -> int:
+        return len(self.chunks)
+
     def _bm25_hits(self, question: str) -> list[str]:
         if not self.bm25:
             return []
         tokenized = question.lower().split()
         scores = self.bm25.get_scores(tokenized)
         ranked = sorted(enumerate(scores), key=lambda item: item[1], reverse=True)
-        return [self.chunks[index].chunk_id for index, score in ranked[: self.settings.bm25_k] if score > 0]
+        return [
+            self.chunks[index].chunk_id
+            for index, score in ranked[: self.settings.bm25_k]
+            if score > 0
+        ]
 
     def _vector_hits(self, question: str) -> list[str]:
-        if not self.openai_client:
+        if not self.groq_client:
             return []
 
         collection_count = self.collection.count()
         if collection_count == 0:
             return []
 
-        embedding_model = SentenceTransformer(self.settings.embedding_model)
-        query_embedding = embedding_model.encode([question], convert_to_numpy=True).tolist()[0]
+        query_embedding = self.embedding_model.encode([question], convert_to_numpy=True).tolist()[0]
         result = self.collection.query(
             query_embeddings=[query_embedding],
             n_results=min(self.settings.vector_k, collection_count),
@@ -78,16 +93,25 @@ class RetrievalService:
         for ranked_list in ranked_lists:
             for rank, chunk_id in enumerate(ranked_list, start=1):
                 scores[chunk_id] += 1 / (k + rank)
-        return [chunk_id for chunk_id, _ in sorted(scores.items(), key=lambda item: item[1], reverse=True)]
+        return [
+            chunk_id
+            for chunk_id, _ in sorted(scores.items(), key=lambda item: item[1], reverse=True)
+        ]
 
     def _rerank(self, question: str, chunk_ids: list[str]) -> list[str]:
-        candidates = [self.chunk_by_id[chunk_id] for chunk_id in chunk_ids if chunk_id in self.chunk_by_id]
+        candidates = [
+            self.chunk_by_id[chunk_id] for chunk_id in chunk_ids if chunk_id in self.chunk_by_id
+        ]
         if not candidates:
             return []
 
         pairs = [[question, candidate.text] for candidate in candidates[: self.settings.rerank_k]]
         scores = self.reranker.predict(pairs)
-        ranked = sorted(zip(candidates[: self.settings.rerank_k], scores), key=lambda item: item[1], reverse=True)
+        ranked = sorted(
+            zip(candidates[: self.settings.rerank_k], scores),
+            key=lambda item: item[1],
+            reverse=True,
+        )
         return [chunk.chunk_id for chunk, _ in ranked[: self.settings.context_k]]
 
     def _build_prompt(self, question: str, chunk_ids: list[str]) -> str:
@@ -126,7 +150,7 @@ class RetrievalService:
         if not top_ids:
             return AskResponse(answer="I don't know.", citations=[], retrieved_chunk_ids=[])
 
-        completion = self.openai_client.chat.completions.create(
+        completion = self.groq_client.chat.completions.create(
             model=self.settings.chat_model,
             messages=[{"role": "user", "content": self._build_prompt(question, top_ids)}],
         )

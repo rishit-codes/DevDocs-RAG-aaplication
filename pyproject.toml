@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "dev-docs-rag"
 version = "0.1.0"
-description = "MVP RAG assistant for developer documentation."
+description = "Production-grade RAG assistant for developer documentation."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -29,6 +29,11 @@ dev = [
   "pytest>=8.3.3",
   "ruff>=0.6.8",
 ]
+eval = [
+  "ragas>=0.1.21",
+  "datasets>=2.20.0",
+  "langchain-openai>=0.1.0",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
@@ -44,3 +49,6 @@ testpaths = ["tests"]
 line-length = 100
 target-version = "py312"
 
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]

@@ -28,5 +28,185 @@
     "expected_answer": "httpexception",
     "expected_source_url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
     "category": "comparison"
+  },
+  {
+    "question": "How do you declare optional query parameters in FastAPI?",
+    "expected_answer": "optional",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/query-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you add response models in FastAPI to filter output fields?",
+    "expected_answer": "response_model",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/response-model/",
+    "category": "code"
+  },
+  {
+    "question": "How do you declare extra data types like UUID or datetime in FastAPI?",
+    "expected_answer": "extra data types",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/extra-data-types/",
+    "category": "factual"
+  },
+  {
+    "question": "How does FastAPI handle form data submissions?",
+    "expected_answer": "form",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/request-forms/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you upload files in FastAPI?",
+    "expected_answer": "uploadfile",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/request-files/",
+    "category": "code"
+  },
+  {
+    "question": "How do you define and use dependencies in FastAPI?",
+    "expected_answer": "depends",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you add security with OAuth2 and password flow in FastAPI?",
+    "expected_answer": "oauth2",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+    "category": "code"
+  },
+  {
+    "question": "How do you create background tasks in FastAPI?",
+    "expected_answer": "backgroundtasks",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you use middleware in FastAPI?",
+    "expected_answer": "middleware",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/middleware/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you enable CORS in FastAPI?",
+    "expected_answer": "cors",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/cors/",
+    "category": "code"
+  },
+  {
+    "question": "How do you use SQLAlchemy with FastAPI to interact with a database?",
+    "expected_answer": "sqlalchemy",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/sql-databases/",
+    "category": "code"
+  },
+  {
+    "question": "How do you add application startup and shutdown events in FastAPI?",
+    "expected_answer": "lifespan",
+    "expected_source_url": "https://fastapi.tiangolo.com/advanced/events/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you test a FastAPI application with TestClient?",
+    "expected_answer": "testclient",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/testing/",
+    "category": "code"
+  },
+  {
+    "question": "How do you declare header parameters in FastAPI?",
+    "expected_answer": "header",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/header-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you declare cookie parameters in FastAPI?",
+    "expected_answer": "cookie",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/cookie-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you return JSON responses with a custom status code in FastAPI?",
+    "expected_answer": "status_code",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/response-status-code/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you add request validation constraints using Field in Pydantic and FastAPI?",
+    "expected_answer": "field",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/body-fields/",
+    "category": "code"
+  },
+  {
+    "question": "How do you embed a single body parameter directly in FastAPI?",
+    "expected_answer": "body",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/body-multiple-params/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you declare nested Pydantic models for request body in FastAPI?",
+    "expected_answer": "nested",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/body-nested-models/",
+    "category": "code"
+  },
+  {
+    "question": "How do you add custom validators using Pydantic in FastAPI models?",
+    "expected_answer": "validator",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/body-fields/",
+    "category": "code"
+  },
+  {
+    "question": "How do you declare path parameter constraints like min and max in FastAPI?",
+    "expected_answer": "path",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/path-params-numeric-validations/",
+    "category": "code"
+  },
+  {
+    "question": "How do you use APIRouter to organize routes in FastAPI?",
+    "expected_answer": "apirouter",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+    "category": "factual"
+  },
+  {
+    "question": "How does FastAPI generate OpenAPI documentation automatically?",
+    "expected_answer": "openapi",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/first-steps/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you add global dependencies to all routes in FastAPI?",
+    "expected_answer": "dependencies",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/dependencies/global-dependencies/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you write async endpoint functions in FastAPI?",
+    "expected_answer": "async",
+    "expected_source_url": "https://fastapi.tiangolo.com/async/",
+    "category": "code"
+  },
+  {
+    "question": "How do you return a custom response class like HTMLResponse or StreamingResponse in FastAPI?",
+    "expected_answer": "response",
+    "expected_source_url": "https://fastapi.tiangolo.com/advanced/custom-response/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you handle HTTP Basic authentication in FastAPI?",
+    "expected_answer": "basic",
+    "expected_source_url": "https://fastapi.tiangolo.com/advanced/security/http-basic-auth/",
+    "category": "code"
+  },
+  {
+    "question": "How do you add OpenAPI extra schema configuration to a route in FastAPI?",
+    "expected_answer": "openapi_extra",
+    "expected_source_url": "https://fastapi.tiangolo.com/how-to/extending-openapi/",
+    "category": "factual"
+  },
+  {
+    "question": "How do you use Depends with class-based dependencies in FastAPI?",
+    "expected_answer": "class",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/dependencies/classes-as-dependencies/",
+    "category": "code"
+  },
+  {
+    "question": "How do you configure static files serving in FastAPI?",
+    "expected_answer": "staticfiles",
+    "expected_source_url": "https://fastapi.tiangolo.com/tutorial/static-files/",
+    "category": "factual"
   }
 ]

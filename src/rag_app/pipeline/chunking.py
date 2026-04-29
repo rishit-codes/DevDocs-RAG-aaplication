@@ -34,7 +34,7 @@ def build_chunk_records(
                 continue
 
             digest = hashlib.sha1(
-                f"{page.source_url}|{page.page_title}|{canonical_text}".encode("utf-8")
+                f"{page.source_url}|{page.page_title}|{canonical_text}".encode()
             ).hexdigest()[:16]
             metadata = ChunkMetadata(
                 chunk_id=digest,
@@ -51,4 +51,3 @@ def build_chunk_records(
                 )
             )
     return chunks
-

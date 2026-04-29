@@ -56,10 +56,9 @@ def index_chunks(settings: Settings) -> int:
     batch_size = 5000
     for i in range(0, len(ids), batch_size):
         collection.upsert(
-            ids=ids[i:i + batch_size],
-            documents=texts[i:i + batch_size],
-            metadatas=metadatas[i:i + batch_size],
-            embeddings=embeddings[i:i + batch_size],
+            ids=ids[i : i + batch_size],
+            documents=texts[i : i + batch_size],
+            metadatas=metadatas[i : i + batch_size],
+            embeddings=embeddings[i : i + batch_size],
         )
     return len(ids)
-

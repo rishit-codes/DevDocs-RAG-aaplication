@@ -1,75 +1,129 @@
-# Dev Docs RAG
+# DevDocs RAG
 
-MVP implementation for the locked FastAPI documentation RAG plan in
-`dev_docs_rag_implementation_plan.md`.
+> Ask questions across developer documentation. Get grounded, cited answers. No hallucinations.
 
-## Scope
+A production-grade **Retrieval-Augmented Generation (RAG)** system for developer documentation. Hybrid retrieval pipeline — BM25 + semantic search + cross-encoder reranking — backed by Groq's LLaMA-3 for fast, citation-grounded answers across multiple documentation corpora.
 
-- Crawl official FastAPI documentation pages
-- Normalize pages to local JSON
-- Chunk and embed documents into ChromaDB
-- Run hybrid retrieval with BM25 + vector search + RRF
-- Re-rank with a local cross-encoder
-- Answer queries through a FastAPI API with citations
+**Supported corpora:** FastAPI · LangChain · Pydantic v2
 
-## Setup
+---
+
+## How It Works
+
+```
+User Query
+    │
+    ├── BM25 (rank-bm25)                   keyword retrieval        → top 10
+    ├── Vector Search (ChromaDB)            semantic retrieval       → top 10
+    │         all-MiniLM-L6-v2
+    │
+    ├── RRF Fusion                          merge + re-score
+    │
+    ├── Cross-Encoder Reranker              top 20 → top 5
+    │         ms-marco-MiniLM-L-6-v2
+    │
+    └── Groq LLaMA-3.1-8b-instant          answer + citations
+```
+
+Keyword search catches exact-term matches. Vector search handles semantic intent. RRF merges both lists without score-scale bias. The cross-encoder reranker is the single biggest quality lever before context hits the LLM.
+
+---
+
+## Tech Stack
+
+| Layer | Tool |
+|---|---|
+| LLM | Groq `llama-3.1-8b-instant` |
+| Embeddings | `all-MiniLM-L6-v2` (local, no API cost) |
+| Vector Store | ChromaDB |
+| Keyword Search | rank-bm25 |
+| Fusion | Reciprocal Rank Fusion (RRF) |
+| Reranker | `cross-encoder/ms-marco-MiniLM-L-6-v2` |
+| API | FastAPI + Uvicorn |
+| Frontend | Streamlit |
+| Evaluation | Lightweight + Ragas |
+| Deployment | Docker + Railway |
+| CI | GitHub Actions |
+
+---
+
+## Quickstart
 
 ```bash
+git clone https://github.com/<your-username>/devdocs-rag.git
+cd devdocs-rag
+
 python -m venv .venv
-.venv\Scripts\activate
+source .venv/bin/activate        # Linux/Mac
+# .venv\Scripts\activate         # Windows
+
 pip install -e .[dev]
-copy .env.example .env
-```
+cp .env.example .env             # add GROQ_API_KEY
 
-Set `OPENAI_API_KEY` in `.env` before indexing or querying.
-
-## Commands
-
-Ingest and normalize FastAPI docs:
-
-```bash
-python scripts/run_ingest.py
-```
-
-Build chunk artifacts and Chroma index:
-
-```bash
-python scripts/run_index.py
-```
-
-Run the local seed evaluation:
-
-```bash
-python scripts/run_eval.py
-```
-
-Run the API:
-
-```bash
+python scripts/run_ingest.py     # crawl + normalize docs
+python scripts/run_index.py      # chunk, embed, store in ChromaDB
 uvicorn rag_app.main:app --reload
 ```
 
+Swagger UI at [http://localhost:8000/docs](http://localhost:8000/docs) · Streamlit UI: `streamlit run streamlit_app.py`
+
+---
+
+
 ## API
 
-- `GET /health`
-- `GET /ready`
-- `POST /ask`
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Liveness check |
+| `GET` | `/ready` | Readiness — verifies chunk count + API key |
+| `POST` | `/ask` | Ask a question, returns answer + citations |
 
-Sample request:
+```bash
+curl -X POST http://localhost:8000/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How do I declare query parameters in FastAPI?"}'
+```
 
 ```json
 {
-  "question": "How do I declare query parameters in FastAPI?"
+  "answer": "Query parameters are declared as function arguments...",
+  "citations": [
+    { "source_url": "https://fastapi.tiangolo.com/tutorial/query-params/", "section": "Query Parameters" }
+  ]
 }
 ```
 
-## Current State
+If no relevant context is found, the API returns `"I don't know"` — hallucination is not an option.
 
-This repo now contains the initial MVP scaffold and core pipeline code. Dependency installation,
-live crawling, indexing, and end-to-end verification still need to be run locally with network access.
+---
+
+## Evaluation
+
+Two-tier evaluation strategy to separate CI speed from answer quality:
+
+| Tier | Tool | When |
+|---|---|---|
+| Lightweight | `services/evaluation.py` | Every run, CI-safe |
+| Full | Ragas | On-demand / scheduled |
+
+**Ragas metrics:** `faithfulness` · `answer_relevancy` · `context_precision` · `context_recall`
+
+**Eval dataset:** 35 hand-written Q&A pairs across all major FastAPI tutorial sections. Results written to `evals/eval_results.json` and `evals/ragas_results.json`.
+
+```bash
+python scripts/run_eval.py           # lightweight
+pip install -e .[eval]
+python scripts/run_eval_ragas.py     # full Ragas
+```
+
+---
 
 ## CI
 
-GitHub Actions now runs syntax checks and unit tests on pushes and pull requests. Full retrieval
-evaluation remains a local or manually triggered workflow because it depends on indexed docs,
-model access, and external downloads.
+GitHub Actions on every push and PR: `ruff` lint · format check · syntax validation · `pytest`. Full Ragas evaluation is manual — requires a live API key and indexed corpus.
+
+---
+
+## License
+
+MIT

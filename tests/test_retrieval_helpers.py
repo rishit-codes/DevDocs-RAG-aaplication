@@ -1,4 +1,4 @@
-from rag_app.services.retrieval import _parse_model_output, RetrievalService
+from rag_app.services.retrieval import RetrievalService, _parse_model_output
 
 
 def test_parse_model_output_extracts_cited_ids() -> None:
@@ -18,4 +18,3 @@ def test_rrf_merge_combines_ranked_lists() -> None:
 
     assert merged[0] == "chunk-b"
     assert set(merged) == {"chunk-a", "chunk-b", "chunk-c"}
-
